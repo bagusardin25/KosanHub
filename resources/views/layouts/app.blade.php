@@ -23,11 +23,12 @@
     @hasSection('refresh')
         <meta http-equiv="refresh" content="@yield('refresh')">
     @endif
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v={{ config('app.version') }}-ui5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="{{ asset('css/kosanhub.css') }}?v={{ config('app.version') }}-ui3">
-    <script src="{{ asset('js/kosanhub.js') }}?v={{ config('app.version') }}-ui3" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/kosanhub.css') }}?v={{ config('app.version') }}-ui5">
+    <script src="{{ asset('js/kosanhub.js') }}?v={{ config('app.version') }}-ui5" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#konten">Langsung ke konten</a>
@@ -35,7 +36,7 @@
 <div class="app">
     <header class="sidebar">
         <a class="brand" href="{{ route('beranda') }}">
-            <span class="brand-mark"><x-icon name="key" /></span>
+            <span class="brand-mark"><x-logo /></span>
             <span class="brand-text">
                 <span class="brand-name">KosanHub</span>
                 <span class="brand-sub">Manajemen Kos &amp; Tagihan</span>

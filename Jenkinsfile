@@ -47,7 +47,7 @@ pipeline {
 
     environment {
         // GANTI dengan username Docker Hub kelompok (bukan rahasia, boleh ditulis di sini)
-        DOCKERHUB_USER = 'ganti-username-dockerhub'
+        DOCKERHUB_USER = 'saiyidinal'
         IMAGE = "${DOCKERHUB_USER}/kosanhub"
         TAG = "${env.BUILD_NUMBER}"
         // Alamat aplikasi dari sisi agent Jenkins. Jika Jenkins berjalan di dalam container Docker,

@@ -172,7 +172,7 @@ php artisan test --filter=BillingCalculatorTest
 | Aplikasi di browser (`http://localhost:8000`) | Kamu | ☐ |
 | Respons `/health` (200, `database: connected`, `version`) | Kamu | ☐ |
 | Build merah di stage Test lalu hijau | Kamu | ☐ |
-| Bukti K12: console log Smoke Test (`DONE`) + log worker + tabel "Proses pembuatan tagihan terakhir" di halaman utama | DevOps / Container Engineer / Kamu | ☐ |
+| Bukti K12: console log Smoke Test (`DONE`) + log worker + tabel "Penerbitan tagihan terakhir" di Beranda / halaman proses tagihan (Antrean → Diproses worker → Selesai) | DevOps / Container Engineer / Kamu | ☐ |
 | PR yang di-merge dari setiap anggota | Kamu | ☐ |
 
 ### Definisi selesai (bagianmu)

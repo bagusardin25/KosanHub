@@ -8,10 +8,10 @@ Tugas Besar 1 Komputasi Awan: DevOps CI/CD Pipeline Jenkins (studi kasus K12).
 
 | Nama | NIM | Peran |
 |---|---|---|
-| _isi nama_ | _isi NIM_ | Tech Lead / Backend |
-| _isi nama_ | _isi NIM_ | DevOps Engineer |
-| _isi nama_ | _isi NIM_ | Container Engineer |
-| _isi nama_ | _isi NIM_ | QA Engineer & Tech Writer |
+| _Bagus Ardin Prayoga _ | _102062400064_ | Tech Lead / Backend |
+| _Saiyidinal Fadhail’Amal _ | _102062400109_ | DevOps Engineer |
+| _Zahwa Aisya Nabila _ | _102062400046_ | Container Engineer |
+| _Rr Khaila Widyaloka_ | _102062400066_ | QA Engineer & Tech Writer |
 
 ## Stack
 

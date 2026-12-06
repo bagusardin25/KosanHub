@@ -6,20 +6,20 @@ Tugas Besar 1 Komputasi Awan: DevOps CI/CD Pipeline Jenkins (studi kasus K12).
 
 ## Anggota Kelompok
 
-| Nama | NIM | Peran |
-|---|---|---|
-| _Bagus Ardin Prayoga _ | _102062400064_ | Tech Lead / Backend |
-| _Saiyidinal Fadhail’Amal _ | _102062400109_ | DevOps Engineer |
-| _Zahwa Aisya Nabila _ | _102062400046_ | Container Engineer |
-| _Rr Khaila Widyaloka_ | _102062400066_ | QA Engineer & Tech Writer |
+| Nama | NIM | Peran | GitHub |
+|---|---|---|---|
+| Bagus Ardin Prayoga | 102062400064 | Tech Lead / Backend | `bagusardin25` |
+| Saiyidinal Fadhail’Amal | 102062400109 | DevOps Engineer | `SaiyidinaFadhailAmal` |
+| Zahwa Aisya Nabila | 102062400046 | Container Engineer | `ZahwaAisyaNabila` |
+| Rr Khaila Widyaloka | 102062400066 | QA Engineer & Tech Writer | `khaila766` |
 
 ## Stack
 
-- **Aplikasi:** Laravel 13 (PHP 8.3), REST API + halaman ringkasan sederhana
+- **Aplikasi:** Laravel 13 (PHP 8.3), REST API + antarmuka web Blade
 - **Database:** MySQL 8.4 (test otomatis memakai SQLite in-memory)
 - **Antrean:** Laravel Queue driver `database`, diproses oleh container worker
-- **Container:** Docker multi-stage build, Docker Compose
-- **CI/CD:** Jenkins (Pipeline script from SCM) + GitHub webhook via Ngrok, image di Docker Hub
+- **Container:** Docker multi-stage build, Docker Compose (`app`, `worker`, `db` dengan healthcheck)
+- **CI/CD:** Jenkins (Pipeline script from SCM) + GitHub webhook via Ngrok domain statis, image di Docker Hub (`saiyidinal/kosanhub`)
 
 ## Arsitektur
 
@@ -54,7 +54,7 @@ flowchart LR
     DB --- V[(volume db-data)]
 ```
 
-`app` dan `worker` memakai **image yang sama** (`<user>/kosanhub:latest`) dengan perintah berbeda. Hanya `app` yang membuka port ke host; `db` dan `worker` hanya ada di network `backend` (`internal: true`).
+`app` dan `worker` memakai **image yang sama** (`saiyidinal/kosanhub:latest`) dengan perintah berbeda. Hanya `app` yang membuka port ke host; `db` dan `worker` hanya ada di network `backend` (`internal: true`). Ketiga service dilengkapi `healthcheck` (`mysqladmin ping` untuk `db`, `/health` untuk `app`, dan `pgrep -f queue:work` untuk `worker`). Dokumentasi container lebih detail tersedia di [`docs/container.md`](docs/container.md).
 
 ## Fitur & Endpoint
 
@@ -72,6 +72,7 @@ flowchart LR
 | GET | `/api/invoices` | Daftar tagihan (`?periode=`, `?status=`, `?contract_id=`) |
 | POST | `/api/invoices/{id}/payments` | Lunasi tagihan (`{"metode":"TRANSFER","tanggal_bayar":"2026-12-05"}`) |
 | GET | `/api/arrears` | Daftar tunggakan beserta denda berjalan |
+| GET | `/kamar`, `/penyewa`, `/kontrak`, `/tagihan`, `/tunggakan` | Halaman web pengelolaan properti/kamar, penyewa, kontrak, tagihan, dan tunggakan |
 
 ## Aturan Bisnis
 
@@ -90,7 +91,7 @@ Asumsi yang kami tetapkan:
 
 ## Test Otomatis
 
-Jalankan: `php artisan test` (lokal) atau otomatis di stage **Test** Jenkins (`docker build --target test`).
+Jalankan: `php artisan test` (lokal) atau otomatis di stage **Test** Jenkins (`docker build --target test`). Saat ini terdapat **33 method test (38 test dengan data provider, 181 assertion)** yang wajib lulus sebelum image dibangun:
 
 | File | Yang diuji |
 |---|---|
@@ -100,6 +101,7 @@ Jalankan: `php artisan test` (lokal) atau otomatis di stage **Test** Jenkins (`d
 | `tests/Feature/PaymentAndArrearsTest.php` | **Aturan bisnis** denda dihitung server, tagihan lunas tidak bisa dibayar ulang, daftar tunggakan |
 | `tests/Feature/PropertyRoomApiTest.php` | CRUD & validasi properti/kamar |
 | `tests/Feature/HealthCheckTest.php` | `/health` 200 + status database, halaman utama |
+| `tests/Feature/Web/HalamanWebTest.php` | Antarmuka web lengkap: beranda, form properti/kamar, penolakan kamar kembar & kontrak ganda, sewa & akhiri kontrak, terbitkan tagihan via worker tanpa duplikasi, pembayaran terlambat dengan denda server, halaman tunggakan, dan integritas data seeder |
 
 ## Menjalankan Secara Lokal
 
@@ -117,7 +119,7 @@ php artisan test
 ```bash
 cp .env.example .env
 # isi APP_KEY (php artisan key:generate --show), DOCKERHUB_USER, dan password database di .env
-docker build -t <user-dockerhub>/kosanhub:latest .
+docker build -t saiyidinal/kosanhub:latest .
 docker compose up -d
 docker compose ps
 curl http://localhost:8000/health
@@ -135,17 +137,33 @@ curl http://localhost:8000/api/arrears
 
 ## Setup Jenkins
 
-1. Jalankan Jenkins sesuai Modul 2, pastikan agent bisa menjalankan `docker` dan `docker compose`.
-2. Plugin: Git, GitHub, Pipeline, Credentials Binding (umumnya sudah ada di *suggested plugins*).
-3. **Credentials** (Manage Jenkins → Credentials):
-   - `dockerhub-credentials`: *Username with password* (username Docker Hub + Personal Access Token)
-   - `kosanhub-env`: *Secret file* berisi `.env` production (format seperti `.env.example`)
+1. Jalankan Jenkins sesuai Modul 2 (di host Windows berjalan sebagai Windows service di port `8080` dengan akun user yang memiliki akses Docker Desktop), pastikan agent bisa menjalankan `docker`, `docker compose`, dan `git`.
+2. Plugin wajib (Manage Jenkins → Plugins → Installed): **Git**, **GitHub**, **Pipeline**, **Credentials Binding**, dan **Pipeline: Stage View**.
+3. **Keamanan Jenkins** (Manage Jenkins → Security — wajib sebelum diekspos Ngrok):
+   - *Security Realm*: **Jenkins' own user database**
+   - *Authorization*: **Logged-in users can do anything**
+   - Nonaktifkan (*uncheck*) **Allow anonymous read access** agar dashboard tidak terbuka tanpa login.
+4. **Credentials** (Manage Jenkins → Credentials → System → Global):
+   - `dockerhub-credentials`: *Username with password* (username Docker Hub `saiyidinal` + Personal Access Token izin **Repo Read & Write**)
+   - `kosanhub-env`: *Secret file* berisi `.env` production (format seperti `.env.example`, disimpan di luar repo)
    - `github-credentials`: *Username with password* (username GitHub + PAT), hanya jika repo private
-4. Ubah `DOCKERHUB_USER` di `Jenkinsfile` dengan username Docker Hub kelompok.
-5. Buat job **Pipeline** → *Pipeline script from SCM* → Git → URL repo, branch `*/main`, Script Path `Jenkinsfile`. Centang **GitHub hook trigger for GITScm polling**.
-6. Jalankan Ngrok (`ngrok http 8080`, sebaiknya pakai domain statis gratis Ngrok supaya URL tetap). Di GitHub repo → Settings → Webhooks → Payload URL `https://<domain-ngrok>/github-webhook/`, content type `application/json`, event *Just the push event*.
-7. Buat akun Jenkins khusus dosen (Manage Jenkins → Users), cantumkan di laporan.
-8. Jika Jenkins berjalan di dalam container, ganti `SMOKE_URL` di `Jenkinsfile` menjadi `http://host.docker.internal:8000`.
+5. Pastikan `DOCKERHUB_USER` di `Jenkinsfile` sudah sesuai username Docker Hub kelompok (`saiyidinal`, sehingga image yang di-push adalah `saiyidinal/kosanhub:<BUILD_NUMBER>` dan `saiyidinal/kosanhub:latest`).
+6. Buat job **Pipeline** (`kosanhub-pipeline`) → *General*: centang *GitHub project* → *Triggers*: centang **GitHub hook trigger for GITScm polling** → *Pipeline script from SCM* → Git → URL repo, branch `*/main`, Script Path `Jenkinsfile`.
+7. Jalankan Ngrok dengan domain statis gratis (`ngrok http 8080 --url=https://<domain-statis>`) lalu atur **Jenkins URL** di *Manage Jenkins → System* menjadi `https://<domain-statis>/`. Di GitHub repo → Settings → Webhooks → Payload URL `https://<domain-statis>/github-webhook/`, content type `application/json`, event *Just the push event*.
+8. Buat akun Jenkins khusus dosen (Manage Jenkins → Users), cantumkan kredensialnya hanya di laporan PDF (jangan pernah di-commit ke repo).
+9. Jika Jenkins berjalan di dalam container, ganti `SMOKE_URL` di `Jenkinsfile` menjadi `http://host.docker.internal:8000`.
+
+### Ringkasan Stage di `Jenkinsfile`
+
+| Stage | Ringkasan Proses |
+|---|---|
+| **Checkout** | Menarik commit terbaru `main` via `checkout(scm)` dan menyimpan short commit SHA (`GIT_SHORT`). |
+| **Test** | Menjalankan 38 test otomatis di dalam container (`docker build --target test`) sebagai *quality gate*; gagal jika ada test merah. |
+| **Build Image** | Membangun image runtime multi-stage dengan dua tag (`saiyidinal/kosanhub:<BUILD_NUMBER>` dan `:latest`) serta `APP_VERSION=<BUILD_NUMBER>`. |
+| **Push Image** | Login aman via `dockerhub-credentials` (`--password-stdin`) lalu push kedua tag ke Docker Hub. |
+| **Deploy** | Menyalin Secret file `kosanhub-env` menjadi `.env`, lalu menjalankan `docker compose pull app worker`, `docker compose up -d --remove-orphans`, dan `docker compose ps`. |
+| **Smoke Test** | Memastikan `GET /health` mengembalikan `200`, memicu `POST /api/invoice-runs`, menunggu status job `DONE` dari container `worker`, dan menampilkan log worker. |
+| **`post`** | Mencetak ringkasan status `SUKSES`/`GAGAL`, menghapus `.env` dari workspace, dan menjalankan `docker logout`. |
 
 ## Uji Gagal–Pulih (Quality Gate)
 

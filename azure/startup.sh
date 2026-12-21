@@ -17,6 +17,17 @@ cd "$APP_DIR" || exit 1
 
 log() { echo "[kosanhub-startup] $*"; }
 
+# 0. Pastikan folder storage Laravel ada. Artefak GitHub Actions (upload-artifact@v4) membuang
+#    file tersembunyi seperti storage/framework/views/.gitignore, sehingga foldernya ikut hilang
+#    dan Laravel gagal boot dengan "Please provide a valid cache path".
+log "Menyiapkan folder storage dan bootstrap/cache"
+mkdir -p storage/app/public \
+         storage/framework/cache/data \
+         storage/framework/sessions \
+         storage/framework/views \
+         storage/logs \
+         bootstrap/cache
+
 # 1. Arahkan nginx ke folder public/ (tanpa ini Laravel menampilkan 404/403).
 log "Memasang konfigurasi nginx dari azure/nginx.conf"
 cp "$APP_DIR/azure/nginx.conf" /etc/nginx/sites-available/default
@@ -28,6 +39,8 @@ fi
 
 if [ -z "${APP_KEY:-}" ]; then
     log "PERINGATAN: APP_KEY kosong. Isi APP_KEY di Environment variables (php artisan key:generate --show)." >&2
+elif [ "${APP_KEY#base64:}" = "$APP_KEY" ]; then
+    log "PERINGATAN: APP_KEY tidak diawali 'base64:'. Pakai hasil lengkap php artisan key:generate --show." >&2
 fi
 
 # 2. Cache konfigurasi, route, dan view (sama seperti docker/entrypoint.sh).

@@ -15,8 +15,11 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    // Versi image yang sedang berjalan (diisi nomor build Jenkins saat docker build).
-    'version' => env('APP_VERSION', 'dev'),
+    // Versi yang tampil di footer dan GET /health.
+    // Docker (jalur IaaS): diisi nomor build Jenkins lewat APP_VERSION saat docker build.
+    // App Service (jalur PaaS): APP_VERSION tidak diisi, jadi dibaca dari file VERSION di root repo.
+    // Ubah file VERSION lalu push ke main untuk membuktikan CI/CD GitHub Actions.
+    'version' => env('APP_VERSION') ?: (is_file(base_path('VERSION')) ? trim(file_get_contents(base_path('VERSION'))) : 'dev'),
 
     /*
     |--------------------------------------------------------------------------

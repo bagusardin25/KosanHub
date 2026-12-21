@@ -19,7 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Azure App Service memutus HTTPS di load balancer lalu meneruskan request ke container
+        // lewat HTTP dengan header X-Forwarded-Proto. Tanpa ini, asset() dan route() menghasilkan
+        // URL http:// sehingga CSS/JS diblokir browser (mixed content) dan form POST ke http://.
+        // Alamat load balancer Azure tidak tetap, jadi semua proxy dipercaya ('*').
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

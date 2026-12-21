@@ -102,6 +102,33 @@ Jalankan: `php artisan test` (lokal) atau otomatis di stage **Test** Jenkins (`d
 | `tests/Feature/PropertyRoomApiTest.php` | CRUD & validasi properti/kamar |
 | `tests/Feature/HealthCheckTest.php` | `/health` 200 + status database, halaman utama |
 | `tests/Feature/Web/HalamanWebTest.php` | Antarmuka web lengkap: beranda, form properti/kamar, penolakan kamar kembar & kontrak ganda, sewa & akhiri kontrak, terbitkan tagihan via worker tanpa duplikasi, pembayaran terlambat dengan denda server, halaman tunggakan, dan integritas data seeder |
+| `tests/Feature/AzureAppServiceTest.php` | URL asset memakai `https://` di belakang load balancer App Service (`X-Forwarded-Proto`) dan tetap `http://` di VM |
+
+## Deploy ke Azure (Tugas Besar 2)
+
+Aplikasi yang sama di-deploy dua kali: **IaaS** (Azure VM + Docker Compose, image dari Docker Hub) dan
+**PaaS** (App Service F1 Publish: Code + Azure Database for MySQL Flexible Server). Tantangan K12:
+backup & point-in-time restore Flexible Server.
+
+### Hasil Cek Kesiapan Azure for Students
+
+| Item | Hasil |
+|---|---|
+| Pemilik langganan | _isi nama_ |
+| Region yang diizinkan | _isi daftar region dari Policy → Assignments_ |
+| Region terpilih | _isi_ |
+| Sisa kredit saat mulai | _isi_ |
+| Ukuran VM | _isi (B2ats v2 / B1s / B2s)_ |
+
+### Alamat
+
+| Jalur | URL |
+|---|---|
+| IaaS (VM) | `http://<IP_PUBLIK_VM>` |
+| PaaS (Web App) | `https://web-k12-kosanhub.azurewebsites.net` |
+
+Panduan jalur PaaS (App settings, Startup Command, Deployment Center, migrasi, bukti CI/CD):
+[`docs/azure-app-service.md`](docs/azure-app-service.md). File khusus App Service ada di folder `azure/`.
 
 ## Menjalankan Secara Lokal
 

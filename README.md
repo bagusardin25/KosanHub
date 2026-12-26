@@ -106,29 +106,30 @@ Jalankan: `php artisan test` (lokal) atau otomatis di stage **Test** Jenkins (`d
 
 ## Deploy ke Azure (Tugas Besar 2)
 
-Aplikasi yang sama di-deploy dua kali: **IaaS** (Azure VM + Docker Compose, image dari Docker Hub) dan
-**PaaS** (App Service F1 Publish: Code + Azure Database for MySQL Flexible Server). Tantangan K12:
-backup & point-in-time restore Flexible Server.
+Aplikasi yang sama di-deploy dua kali pada **Microsoft Azure** (Kelompok 2, region `East Asia`, resource group `rg-k12-kosanhub`): **IaaS** (Azure VM + Docker Compose, image dari Docker Hub) dan **PaaS** (App Service F1 Publish: Code + Azure Database for MySQL Flexible Server). Tantangan K12: backup otomatis (retensi 7 hari) & *point-in-time restore* Flexible Server.
 
 ### Hasil Cek Kesiapan Azure for Students
 
 | Item | Hasil |
 |---|---|
-| Pemilik langganan | _isi nama_ |
-| Region yang diizinkan | _isi daftar region dari Policy → Assignments_ |
-| Region terpilih | _isi_ |
-| Sisa kredit saat mulai | _isi_ |
-| Ukuran VM | _isi (B2ats v2 / B1s / B2s)_ |
+| Pemilik langganan | Bagus Ardin Prayoga |
+| Region yang diizinkan | Korea Central, Central India, Australia East, India South Central, East Asia |
+| Region terpilih | `East Asia` |
+| Sisa kredit saat mulai | US$84 dari US$100 (dicek 26 Desember 2026; biaya tercatat ~US$0,94) |
+| Ukuran VM | `Standard B2ats v2` (2 vCPU, RAM 1 GiB) |
 
 ### Alamat
 
 | Jalur | URL |
 |---|---|
-| IaaS (VM) | `http://<IP_PUBLIK_VM>` |
+| IaaS (VM) | `http://52.175.54.78` |
 | PaaS (Web App) | `https://web-k12-kosanhub.azurewebsites.net` |
 
-Panduan jalur PaaS (App settings, Startup Command, Deployment Center, migrasi, bukti CI/CD):
-[`docs/azure-app-service.md`](docs/azure-app-service.md). File khusus App Service ada di folder `azure/`.
+### Dokumentasi Tugas Besar 2 (Azure)
+
+- Panduan & konfigurasi jalur PaaS (App settings, Startup Command, Deployment Center, migrasi, bukti CI/CD): [`docs/azure-app-service.md`](docs/azure-app-service.md) (file khusus App Service di folder `azure/`).
+- Dokumentasi Tantangan Azure K12 (backup & *point-in-time restore* Flexible Server, linimasa WIB/UTC, hasil query): [`docs/azure-tantangan-k12.md`](docs/azure-tantangan-k12.md).
+- Perbandingan operasional IaaS vs PaaS, hasil uji 7 aturan bisnis di kedua URL, estimasi biaya Azure Pricing Calculator (2 skenario), dan rekomendasi: [`docs/azure-perbandingan-biaya.md`](docs/azure-perbandingan-biaya.md).
 
 ## Menjalankan Secara Lokal
 

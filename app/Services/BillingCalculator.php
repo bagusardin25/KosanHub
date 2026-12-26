@@ -26,7 +26,7 @@ class BillingCalculator
     public function prorate(int $hargaBulanan, CarbonInterface $tanggalMasuk): int
     {
         $hariDalamBulan = $tanggalMasuk->daysInMonth;
-        $hariDitempati = $hariDalamBulan - $tanggalMasuk->day;
+        $hariDitempati = $hariDalamBulan - $tanggalMasuk->day + 1;
 
         return (int) round($hargaBulanan * $hariDitempati / $hariDalamBulan);
     }

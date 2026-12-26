@@ -1,6 +1,6 @@
 # Tantangan Azure K12: Backup & Point-in-Time Restore (PITR)
 
-Dokumentasi pelaksanaan Tantangan Azure **K12** untuk aplikasi **KosanHub** (Kelompok 3, Tugas Besar 2 Komputasi Awan).
+Dokumentasi pelaksanaan Tantangan Azure **K12** untuk aplikasi **KosanHub** (Kelompok 2, Tugas Besar 2 Komputasi Awan).
 
 - **Pelaksana:** Saiyidinal Fadhail’Amal (`SaiyidinaFadhailAmal`) — Analis Tantangan & Laporan
 - **Tanggal pelaksanaan:** 26 Desember 2026

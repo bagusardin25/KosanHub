@@ -11,7 +11,7 @@
                 {{ now()->locale('id')->translatedFormat('l, j F Y') }}
             </span>
             <h1>{{ Tampilan::sapaan() }}, selamat datang di KosanHub</h1>
-            <p class="lead">Kelola kamar, kontrak, dan tagihan semua kos dalam satu tempat.</p>
+            <p class="lead">Kelola kamar, penyewa, kontrak, dan tagihan kos dengan lebih mudah.</p>
         </div>
 
         <div class="quick-actions">
